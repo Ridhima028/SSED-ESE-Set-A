@@ -4,7 +4,7 @@
 |---|---|
 | Student | _Name_ — _University Roll No._ |
 | GitHub fork | https://github.com/Ridhima028/SSED-ESE-Set-A |
-| Images | `docker.io/ridhima028/bookstore-backend:1.0`, `docker.io/ridhima028/bookstore-frontend:1.0` |
+| Images | `docker.io/rids08/bookstore-backend:1.0`, `docker.io/rids08/bookstore-frontend:1.0` |
 | Cluster used | k3d (k3s v1, Traefik Ingress, local-path StorageClass); also works on Minikube/Kind |
 
 ## Application URLs
@@ -39,7 +39,7 @@ docker-compose.yml  local smoke test
 ### Part A — build and push images
 
 ```bash
-export DOCKERHUB_USER=ridhima028          # change if your Docker Hub user differs (also update k8s/05, k8s/06)
+export DOCKERHUB_USER=rids08              # change if your Docker Hub user differs (also update k8s/05, k8s/06)
 docker build -t $DOCKERHUB_USER/bookstore-backend:1.0  backend
 docker build -t $DOCKERHUB_USER/bookstore-frontend:1.0 frontend
 docker login

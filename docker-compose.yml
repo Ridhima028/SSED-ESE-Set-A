@@ -17,7 +17,7 @@ services:
 
   backend:
     build: ./backend
-    image: ridhima028/bookstore-backend:1.0
+    image: rids08/bookstore-backend:1.0
     environment:
       PORT: ${PORT:-3000}
       DATABASE_URL: ${DATABASE_URL:-postgresql://bookstore:change-me@db:5432/bookstore}
@@ -29,7 +29,7 @@ services:
 
   frontend:
     build: ./frontend
-    image: ridhima028/bookstore-frontend:1.0
+    image: rids08/bookstore-frontend:1.0
     depends_on:
       - backend
     ports:

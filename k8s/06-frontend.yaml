@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: ridhima028/bookstore-frontend:1.0
+          image: rids08/bookstore-frontend:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
