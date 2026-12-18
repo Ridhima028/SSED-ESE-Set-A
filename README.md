@@ -219,16 +219,65 @@ Observed during the test (Grafana API `/api/prometheus/grafana/api/v1/rules`):
 04:29:20Z  Firing           - "Bookstore backend 5xx error rate is 9.9% (threshold 5%)"   (2 evaluations / 2 min later)
 ```
 
-### Part D — evidence checklist
+### Part D — verification evidence (screenshots)
 
-Screenshots go in [`docs/screenshots/`](docs/screenshots/):
-1. `kubectl get pods,svc,pvc -n bookstore` output
-2. Bookstore UI listing books + "Demo order accepted" message
-3. `/metrics` output
-4. Prometheus **Status → Targets** (all UP)
-5. The three PromQL queries in Prometheus **Graph**
-6. Grafana dashboard with all panels showing data
-7. Grafana **Alerting → Alert rules** showing the rule Pending/Firing
+All screenshots are in [`docs/screenshots/`](docs/screenshots/).
+
+#### Q1 — Deployment
+
+**1. Pods Running/Ready, Services, PVC Bound, Ingress** — `kubectl get pods,svc,pvc,ingress -n bookstore`
+
+![kubectl get pods](docs/screenshots/01a-kubectl-pods.png)
+![kubectl get svc and pvc](docs/screenshots/01b-kubectl-svc-pvc.png)
+![kubectl get pvc and ingress](docs/screenshots/01c-kubectl-pvc-ingress.png)
+
+**2. Frontend loads the book catalogue from the backend** (http://localhost:30080). "Persistence Test" was added via `POST /api/books` before the PostgreSQL Pod was deleted, so it also shows that data persists on the PVC.
+
+![Bookstore catalogue](docs/screenshots/02-frontend-catalogue.png)
+
+**3. Demo order placed successfully**
+
+![Demo order accepted](docs/screenshots/03-demo-order-accepted.png)
+
+**4. Images pushed to Docker Hub** (`rids08/bookstore-frontend`, `rids08/bookstore-backend`)
+
+![Docker Hub repositories](docs/screenshots/04-dockerhub-images.png)
+
+#### Q2 — Monitoring
+
+**5. Backend `/metrics` endpoint** — process/Node.js default metrics and `http_requests_total{method,route,status_code}`
+
+![metrics: process](docs/screenshots/05a-metrics-process.png)
+![metrics: nodejs](docs/screenshots/05b-metrics-nodejs.png)
+![metrics: http_requests_total](docs/screenshots/05c-metrics-http-requests-total.png)
+
+**6. Prometheus targets — all UP** (bookstore-backend 2/2, kube-state-metrics, kubernetes-cadvisor, prometheus)
+
+![Prometheus targets 1](docs/screenshots/06a-prometheus-targets.png)
+![Prometheus targets 2](docs/screenshots/06b-prometheus-targets.png)
+
+**7. Query 1 — `sum(rate(http_requests_total[5m]))`** — 2.15 req/s during the test; the graph shows two test-traffic runs and the ~0.45 req/s idle baseline (Prometheus scrapes + kubelet probes).
+
+![Query 1 table](docs/screenshots/07a-query1-request-rate-table.png)
+![Query 1 graph](docs/screenshots/07b-query1-request-rate-graph.png)
+
+**8. Query 2 — `sum by (status_code) (http_requests_total)`** — 200: 836, 201: 306, 500: 79 (simulated errors), 304: 1.
+
+![Query 2](docs/screenshots/08-query2-requests-by-status-code.png)
+
+**9. Query 3 — CPU of all containers in `bookstore`** — peaks at ~0.055 cores under load, ~0.02 cores at idle.
+
+![Query 3](docs/screenshots/09-query3-bookstore-cpu-graph.png)
+
+**10. Grafana dashboard "Online Bookstore Monitoring"** — all 9 panels with data; the yellow/red dashed lines on the 5xx panel are the alert going Pending → Firing.
+
+![Grafana dashboard](docs/screenshots/10-grafana-dashboard.png)
+
+**11. Alert rule "Bookstore High 5xx Error Rate" — Firing** — evaluated every 1m, pending period 2m, threshold > 5 %, no data → OK; error rate ~12–14 % during the test.
+
+![Alert rule group](docs/screenshots/11a-alert-rule-group.png)
+![Alert rule firing](docs/screenshots/11b-alert-rule-firing.png)
+![Alert rule conditions](docs/screenshots/11c-alert-rule-conditions.png)
 
 ## Local smoke test (no Kubernetes)
 
